@@ -3,7 +3,7 @@ services:
     container_name: gin_demo
     build: .
     ports:
-      - "127.0.0.1:${EXPOSE_DB_PORT}:${DB_PORT}"
+      - "127.0.0.1:${EXPOSE_PORT}:${PORT}"
     restart: on-failure
     volumes:
       - ./:/app/
