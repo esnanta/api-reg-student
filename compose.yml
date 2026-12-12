@@ -1,10 +1,9 @@
-version: '3.7'
 services:
   app:
     container_name: gin_demo
     build: .
     ports:
-      - ${EXPOSE_PORT}:${PORT}
+      - "127.0.0.1:${EXPOSE_DB_PORT}:${DB_PORT}"
     restart: on-failure
     volumes:
       - ./:/app/
@@ -23,7 +22,7 @@ services:
     container_name: gin_db
     image: mysql:8.0
     ports:
-      - ${EXPOSE_DB_PORT}:${DB_PORT}
+      - "127.0.0.1:${EXPOSE_DB_PORT}:${DB_PORT}"
     environment:
       - MYSQL_ROOT_HOST=${DB_HOST}
       - MYSQL_USER=${DB_USER}
