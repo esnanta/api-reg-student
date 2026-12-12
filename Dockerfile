@@ -5,10 +5,13 @@ FROM golang:1.26.11-alpine3.23 as builder
 # Git is required for fetching the dependencies.
 RUN apk update && apk add --no-cache git build-base
 
-COPY . /app
-
 # Set the current working directory inside the container
 WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+
 
 RUN go install github.com/githubnemo/CompileDaemon@latest
 RUN go install github.com/pressly/goose/v3/cmd/goose@v3.26.0
