@@ -4,6 +4,26 @@ This guide runs the Go/Gin API and MySQL locally with Docker Compose on Kiri. Se
 
 ## 1. Set up Docker and configuration
 
+```text
+ Your computer (127.0.0.1)                    Kiri server (context: kiri)
+┌─────────────────────────────┐              ┌──────────────────────────────────────┐
+│ docker CLI                  │  --context   │ Docker Engine                        │
+│  └─ docker compose ─────────┼─────kiri────▶│  └─ Compose network                  │
+│                             │              │      ┌────────────┐   ┌───────────┐  │
+│ .env.dist ──cp──▶ .env      │   reads      │      │ gin_demo   │──▶│ gin_db    │  │
+│  (HOST, PORT, DB_*, secrets)│─────────────▶│      │ Gin API    │   │ MySQL     │  │
+│                             │              │      │ HOST=0.0.0.0   │ DB_HOST=  │  │
+│ Browser                     │              │      │ PORT=7788  │   │ gin_db    │  │
+│  └─ 127.0.0.1:7788 ─────────┼──EXPOSE_PORT─┼─────▶│            │   │ :3306     │  │
+│                             │              │      └────────────┘   └───────────┘  │
+│ GoLand (Database tool)      │              │                             ▲        │
+│  └─ 127.0.0.1:33061 ────────┼─EXPOSE_DB_PORT─────────────────────────────┘        │
+│                             │              │  volume: database_mysql              │
+└─────────────────────────────┘              └──────────────────────────────────────┘
+
+ .dockerignore keeps .env out of the image; Compose injects its values at container creation.
+```
+
 - Run the commands from the repository folder containing [`compose.yml`](../compose.yml). Check `docker compose version`, `docker context ls`, and `docker --context kiri info`. The `kiri` context tells the Docker CLI to connect to the Kiri server. [Docker Context guide](https://docs.docker.com/engine/manage-resources/contexts/).
 - On the first installation, copy [`.env.dist`](../.env.dist) to `.env` with `cp .env.dist .env`. If `.env` already exists, edit it directly.
 
