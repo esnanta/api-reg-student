@@ -41,6 +41,33 @@ This guide runs the Go/Gin API and MySQL locally with Docker Compose on Kiri. Se
 
 ## 2. Run and verify
 
+```text
+ 1. compose config --quiet        validate compose.yml + .env
+            │
+            ▼
+ 2. compose up -d mysql           pull MySQL image ─▶ start gin_db
+            │                     (first run: create user/DB from DB_USER, DB_PASSWORD, DB_NAME
+            │                      into the empty database_mysql volume)
+            ▼
+ 3. compose build app             Dockerfile ─▶ API image (go mod download caches dependencies)
+            │
+            ▼
+ 4. compose up -d --no-build app  start gin_demo
+            │
+            ▼
+    ┌───────────────────────────── inside gin_demo ─────────────────────────────┐
+    │ prepare Swagger ─▶ wait for MySQL ─▶ run Goose migrations ─▶ compile & run │
+    └────────────────────────────────────────────────────────────────────────────┘
+            │
+            ▼
+ 5. compose ps / logs --tail=40 app    containers up? any startup errors?
+            │
+            ▼
+ 6. curl -i http://127.0.0.1:7788/health ──▶ HTTP 200 ──▶ open Swagger UI
+                                              │
+                                              └─ not 200 ─▶ see "3. Troubleshooting"
+```
+
 ```bash
 docker --context kiri compose config --quiet
 docker --context kiri compose up -d mysql
